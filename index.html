@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3a7bd5" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%96%3C/text%3E%3C/svg%3E" />
+  <title>Dino Run 3D — Arizona Desert</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Loading overlay -->
+  <div id="loading-screen" class="overlay visible">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div class="loading-title">DINO RUN 3D</div>
+      <div id="loading-status" class="loading-sub">Loading desert assets…</div>
+    </div>
+  </div>
+
+  <!-- Top HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-left">
+      <div id="tod-pill" class="pill">NOON · 1.0×</div>
+      <div id="fps-pill" class="pill pill-muted hidden">60 FPS</div>
+    </div>
+    <div class="hud-right">
+      <div class="score-box">
+        <div class="hi-score">HI <span id="hi-score-val">00000</span></div>
+        <div class="cur-score"><span id="score-val">00000</span> <span class="unit">m</span></div>
+      </div>
+      <button id="btn-sound" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+      <button id="btn-quality" class="icon-btn text-btn" title="Graphics Quality">AUTO</button>
+      <button id="btn-pause" class="icon-btn" title="Pause" aria-label="Pause">⏸</button>
+    </div>
+  </div>
+
+  <!-- Milestone toast -->
+  <div id="milestone-toast" class="milestone-toast hidden"></div>
+
+  <!-- Start Screen -->
+  <div id="start-screen" class="overlay hidden">
+    <div class="panel start-panel">
+      <div class="eyebrow">ARIZONA DESERT RUNNER</div>
+      <h1 class="game-title">DINO RUN <span>3D</span></h1>
+      <p class="subtitle">Sprint across the sunlit badlands. Leap flowering saguaros and boulders, duck under swooping pterosaurs, and survive from noon to midnight.</p>
+
+      <div class="controls-grid">
+        <div class="ctrl-item"><kbd>Space</kbd> / <kbd>↑</kbd> / <b>Tap</b><span>Jump</span></div>
+        <div class="ctrl-item"><kbd>↓</kbd> / <b>Swipe Down</b><span>Duck / Fast-Fall</span></div>
+        <div class="ctrl-item"><kbd>←</kbd> <kbd>→</kbd> / <b>Swipe</b><span>Dodge Lanes</span></div>
+      </div>
+
+      <button id="btn-start" class="primary-btn">RUN NOW</button>
+      <div id="start-hi" class="start-hi hidden">Best Run: <strong id="start-hi-val">0</strong> m</div>
+    </div>
+    <div class="credits-bar">
+      T. rex by LasquetiSpice (CC-BY 4.0) · Sky, Sand &amp; Rocks via Poly Haven (CC0) · Three.js (MIT)
+    </div>
+  </div>
+
+  <!-- Pause Screen -->
+  <div id="pause-screen" class="overlay hidden">
+    <div class="panel compact-panel">
+      <h2>PAUSED</h2>
+      <div class="btn-row">
+        <button id="btn-resume" class="primary-btn">RESUME</button>
+        <button id="btn-pause-restart" class="secondary-btn">RESTART</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" class="overlay hidden">
+    <div class="panel gameover-panel">
+      <div id="new-record-badge" class="record-badge hidden">★ NEW HIGH SCORE ★</div>
+      <h2>WIPEOUT!</h2>
+      <div class="stats-row">
+        <div class="stat">
+          <div class="stat-label">DISTANCE</div>
+          <div class="stat-value"><span id="final-score">0</span> m</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">BEST</div>
+          <div class="stat-value"><span id="final-hi">0</span> m</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">TOP SPEED</div>
+          <div class="stat-value"><span id="final-speed">1.0</span>×</div>
+        </div>
+      </div>
+      <button id="btn-restart" class="primary-btn">PLAY AGAIN</button>
+      <div class="hint-line">Press <kbd>Space</kbd> or tap to run again</div>
+    </div>
+  </div>
+
+  <!-- Mobile touch helper bar (visible on touch devices during gameplay) -->
+  <div id="touch-bar" class="touch-bar hidden">
+    <button id="touch-duck" class="touch-pad" aria-label="Duck">▼ DUCK</button>
+    <button id="touch-jump" class="touch-pad touch-pad-jump" aria-label="Jump">▲ JUMP</button>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

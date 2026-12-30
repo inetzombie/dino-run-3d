@@ -1,2 +1,32 @@
-# dino-run-3d
-Dino Run 3D: a browser-playable 3D endless runner across an Arizona-style desert.
+# Dino Run 3D
+
+A browser-playable 3D endless runner: a T. rex sprints across an Arizona-style desert from noon to night.
+
+Play: https://inetzombie.github.io/dino-run-3d/
+
+## Controls
+
+- **Jump:** Space, Up arrow, W, or tap / swipe up on mobile
+- **Duck / fast-fall:** Down arrow, S, or swipe down on mobile
+- **Change lanes:** Left / Right arrows, A / D, or swipe left / right
+- **Pause:** P or Escape
+
+## Run locally
+
+The GitHub publishing connector used for this repository only accepts text, so the binary game assets are stored as encoded text in `.deploy/`. Restore the original files, then serve the folder:
+
+```sh
+python3 restore_assets.py
+python3 -m http.server 8080
+```
+
+Open http://localhost:8080. The GitHub Pages workflow restores and verifies these assets automatically.
+
+## Credits
+
+- **T. rex:** [Animated T-Rex Dinosaur Biting Attack Loop](https://sketchfab.com/3d-models/animated-t-rex-dinosaur-biting-attack-loop-5bbcadb7d9274843abb5ada35767dba1) by [LasquetiSpice](https://sketchfab.com/LasquetiSpice), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified: converted to metallic-roughness PBR materials, recolored toward grey-brown, and animated procedurally.
+- **Poly Haven (CC0):** [Clarens Midday HDRI](https://polyhaven.com/a/clarens_midday), [Gravelly Sand](https://polyhaven.com/a/gravelly_sand), [Rock Face 03](https://polyhaven.com/a/rock_face_03), and [Namaqualand Rocks 01](https://polyhaven.com/a/namaqualand_rocks_01).
+- **Three.js r170:** [three.js](https://threejs.org/), MIT License. See [vendor/three/LICENSE](vendor/three/LICENSE).
+- Cacti, desert plants, pterosaurs, mesa geometry, and sound effects are generated procedurally.
+
+See [CREDITS.md](CREDITS.md) for the full asset list.

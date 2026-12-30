@@ -1,0 +1,104 @@
+{
+  "chunks": [
+    ".deploy/assets.part00.b64",
+    ".deploy/assets.part01.b64",
+    ".deploy/assets.part02.b64",
+    ".deploy/assets.part03.b64",
+    ".deploy/assets.part04.b64",
+    ".deploy/assets.part05.b64",
+    ".deploy/assets.part06.b64",
+    ".deploy/assets.part07.b64",
+    ".deploy/assets.part08.b64",
+    ".deploy/assets.part09.b64",
+    ".deploy/assets.part10.b64",
+    ".deploy/assets.part11.b64",
+    ".deploy/assets.part12.b64",
+    ".deploy/assets.part13.b64"
+  ],
+  "files": [
+    {
+      "path": "assets/rocks/namaqualand_rocks_01.bin",
+      "offset": 0,
+      "length": 1477700,
+      "encoding": "xz",
+      "sha256": "3369a32902e3c59ac92475f5ed08a64b3a993322e0f8649ddda462bdbe4a0cab"
+    },
+    {
+      "path": "assets/rocks/textures/namaqualand_rocks_01_arm_1k.jpg",
+      "offset": 1477700,
+      "length": 802099,
+      "encoding": "raw",
+      "sha256": "4d9428905302184548cb1033d5543351d60fed4d07a446676d273c144d687895"
+    },
+    {
+      "path": "assets/rocks/textures/namaqualand_rocks_01_diff_1k.jpg",
+      "offset": 2279799,
+      "length": 868888,
+      "encoding": "raw",
+      "sha256": "56826f8bd1e5a78065ecb88f0c0b207d4636224433992b9639a0e8977fbcf65b"
+    },
+    {
+      "path": "assets/rocks/textures/namaqualand_rocks_01_nor_gl_1k.jpg",
+      "offset": 3148687,
+      "length": 1171905,
+      "encoding": "raw",
+      "sha256": "d3d7d72b93b5364f1ab60dc1508147046f6150ae54add573f0076a3b4a5b6a76"
+    },
+    {
+      "path": "assets/sky_midday_1k.hdr",
+      "offset": 4320592,
+      "length": 1303000,
+      "encoding": "xz",
+      "sha256": "0b73f9b71d166dcb2cc4ff0499fb4bbeb4a46dffab84f719e0772aa351176eff"
+    },
+    {
+      "path": "assets/textures/mesa/arm.jpg",
+      "offset": 5623592,
+      "length": 793241,
+      "encoding": "raw",
+      "sha256": "a1f8e60eaf4f119071840e36e165d3a9185be62bd3ac7068ab6d886aa639d29f"
+    },
+    {
+      "path": "assets/textures/mesa/diff.jpg",
+      "offset": 6416833,
+      "length": 927082,
+      "encoding": "raw",
+      "sha256": "ea48e0e47ad42c8bd312476178b1248ec66f0eb19156a26a1c222f2a40caaf2d"
+    },
+    {
+      "path": "assets/textures/mesa/nor.jpg",
+      "offset": 7343915,
+      "length": 1146788,
+      "encoding": "raw",
+      "sha256": "c6423169583f31715cf0636954bad524e806848a5f2861fcea6794275f726ff0"
+    },
+    {
+      "path": "assets/textures/sand/arm.jpg",
+      "offset": 8490703,
+      "length": 826170,
+      "encoding": "raw",
+      "sha256": "24ae423af3a5ca6ba78fc02fc5257d0270888fb1e60996c761ee110994c6ed6b"
+    },
+    {
+      "path": "assets/textures/sand/diff.jpg",
+      "offset": 9316873,
+      "length": 1062525,
+      "encoding": "raw",
+      "sha256": "bc1624594ce807f04eaa023f6f9df93ffefd20904570cd46ca302b954ef80eec"
+    },
+    {
+      "path": "assets/textures/sand/nor.jpg",
+      "offset": 10379398,
+      "length": 1387739,
+      "encoding": "raw",
+      "sha256": "7ccb08525d46520a6d00262f4f73483b3569cc6cbc2908da069f033290d1c2f8"
+    },
+    {
+      "path": "assets/trex.glb",
+      "offset": 11767137,
+      "length": 1513676,
+      "encoding": "xz",
+      "sha256": "e15d8ff3a29600ba51a21521dd382c7fb50df0252731c1cc53cce965298adedf"
+    }
+  ]
+}
