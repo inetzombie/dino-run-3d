@@ -68,6 +68,13 @@ const TOD_PRESETS = [
   },
 ];
 
+// Mesas and their talus slopes stay well outside the three running lanes and the chase camera.
+const MESA_CLEARANCE = 26;
+const SCENIC_CLEARANCE = 8.5;
+const HORIZON_START_Z = -150;
+const HORIZON_RECYCLE_Z = -90;
+const MESA_CYCLE = 180;
+
 function createCloudTexture() {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 128;
@@ -160,6 +167,7 @@ export class DesertEnvironment {
     this.pebbleInst = null;
     this.pebbleData = [];
     this._dummy = new THREE.Object3D();
+    this._bounds = new THREE.Box3();
 
     this._initLights();
     this._initSkyDome();
@@ -288,22 +296,107 @@ export class DesertEnvironment {
       color: 0xc47348, // Rich eroded Arizona terracotta red-orange sandstone
     });
 
+    // Four pairs frame the runway as a canyon, with the long axis running along the track.
     const configs = [
-      { x: 78, z: -158, w: 72, h: 24, d: 48, seed: 1.1 },
-      { x: -84, z: -168, w: 78, h: 26, d: 52, seed: 2.7 },
-      { x: 22, z: -215, w: 102, h: 22, d: 54, seed: 4.3 },
-      { x: 128, z: -118, w: 68, h: 19, d: 50, seed: 5.9 },
-      { x: -124, z: -112, w: 64, h: 18, d: 46, seed: 7.2 },
-      { x: 108, z: -202, w: 76, h: 28, d: 48, seed: 8.8 },
-      { x: -42, z: -200, w: 60, h: 17, d: 40, seed: 10.4 },
+      { side: 1, z: -32, w: 58, h: 27, d: 38, seed: 1.1 },
+      { side: -1, z: -43, w: 60, h: 28, d: 38, seed: 2.7 },
+      { side: 1, z: -77, w: 54, h: 25, d: 36, seed: 5.9 },
+      { side: -1, z: -88, w: 56, h: 26, d: 36, seed: 7.2 },
+      { side: 1, z: -122, w: 62, h: 31, d: 40, seed: 8.8 },
+      { side: -1, z: -133, w: 58, h: 29, d: 38, seed: 10.4 },
+      { side: 1, z: -162, w: 56, h: 29, d: 36, seed: 13.7 },
+      { side: -1, z: -174, w: 60, h: 30, d: 38, seed: 15.2 },
     ];
     for (const c of configs) {
-      const m = createErodedMesaMesh(c.w, c.h, c.d, c.seed, mesaMat);
-      m.position.set(c.x, -1.2, c.z);
-      m.rotation.y = c.seed;
+      const mat = mesaMat.clone();
+      mat.transparent = true;
+      const m = createErodedMesaMesh(c.w, c.h, c.d, c.seed, mat);
+      m.position.set(c.side * 35, -1.2, c.z);
+      m.rotation.y = Math.PI / 2 + Math.sin(c.seed) * 0.25;
       this.scene.add(m);
+      this._placeSideMesa(m, c.side, MESA_CLEARANCE + 2 + (c.seed % 3) * 2);
+      this._fadeMesa(m);
       this.mesas.push(m);
     }
+
+    // Crossfading horizon mesas fill the distant center and disappear before approaching the track.
+    const horizon = [
+      { x: -12, front: -105, w: 62, h: 27, d: 24, seed: 4.3 },
+      { x: 16, front: -135, w: 56, h: 25, d: 24, seed: 12.1 },
+    ];
+    for (const c of horizon) {
+      const mat = mesaMat.clone();
+      mat.transparent = true;
+      const m = createErodedMesaMesh(c.w, c.h, c.d, c.seed, mat);
+      m.position.set(c.x, -1.2, 0);
+      m.rotation.y = Math.sin(c.seed) * 0.3;
+      this.scene.add(m);
+      this._cacheBounds(m);
+      m.userData.horizon = true;
+      m.position.z = c.front - m.userData.bounds.maxZ;
+      this._fadeMesa(m);
+      this.mesas.push(m);
+    }
+  }
+
+  _keepOnSide(obj, side, clearance) {
+    obj.updateMatrixWorld(true);
+    this._bounds.setFromObject(obj);
+    if (side < 0 && this._bounds.max.x > -clearance) {
+      obj.position.x -= this._bounds.max.x + clearance;
+    } else if (side > 0 && this._bounds.min.x < clearance) {
+      obj.position.x += clearance - this._bounds.min.x;
+    }
+    obj.updateMatrixWorld(true);
+  }
+
+  _cacheBounds(obj) {
+    obj.updateMatrixWorld(true);
+    const b = this._bounds.setFromObject(obj);
+    obj.userData.bounds = {
+      minX: b.min.x - obj.position.x,
+      maxX: b.max.x - obj.position.x,
+      minZ: b.min.z - obj.position.z,
+      maxZ: b.max.z - obj.position.z,
+    };
+  }
+
+  _placeSideMesa(m, side, gap) {
+    m.position.x = 0;
+    this._cacheBounds(m);
+    const b = m.userData.bounds;
+    m.position.x = side < 0 ? -gap - b.maxX : gap - b.minX;
+    this._keepOnSide(m, side, MESA_CLEARANCE);
+  }
+
+  _fadeMesa(m) {
+    const clamp = THREE.MathUtils.clamp;
+    if (m.userData.horizon) {
+      const front = m.position.z + m.userData.bounds.maxZ;
+      const phase = clamp((front - HORIZON_START_Z) / (HORIZON_RECYCLE_Z - HORIZON_START_Z), 0, 1);
+      m.material.opacity = Math.min(1, 1.6 * Math.sin(Math.PI * phase));
+    } else {
+      const fadeIn = THREE.MathUtils.smoothstep(m.position.z, -MESA_CYCLE, -MESA_CYCLE + 12);
+      const fadeOut = 1 - THREE.MathUtils.smoothstep(m.position.z, -16, 0);
+      m.material.opacity = Math.min(fadeIn, fadeOut);
+    }
+    m.visible = m.material.opacity > 0.001;
+  }
+
+  _recycleMesa(m) {
+    let left = 0, right = 0;
+    for (const other of this.mesas) {
+      if (other === m || other.userData.horizon) continue;
+      if (other.position.x < 0) left++; else right++;
+    }
+    // Randomize sides while keeping at least three canyon walls on each side.
+    let side = Math.random() < 0.5 ? -1 : 1;
+    if (left >= 5) side = 1;
+    else if (right >= 5) side = -1;
+    m.rotation.y = (Math.random() < 0.5 ? -1 : 1) * Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+    // Preserve spacing so recycled mesas do not bunch together and leave gaps.
+    m.position.z -= MESA_CYCLE;
+    this._placeSideMesa(m, side, MESA_CLEARANCE + 2 + Math.random() * 12);
   }
 
   _initInstancedPebbles() {
@@ -433,8 +526,15 @@ export class DesertEnvironment {
       mesh.position.set(side * distX, edge * edge * 0.55, z);
       mesh.rotation.y = Math.random() * Math.PI * 2;
       this.scene.add(mesh);
+      this._keepOnSide(mesh, side, SCENIC_CLEARANCE);
+      this._placeOnDune(mesh);
       this.scenicItems.push(mesh);
     }
+  }
+
+  _placeOnDune(obj) {
+    const edge = Math.min(1, Math.max(0, (Math.abs(obj.position.x) - 6.8) / 22.0));
+    obj.position.y = edge * edge * 0.55;
   }
 
   _initSkyPterosaurs() {
@@ -515,6 +615,8 @@ export class DesertEnvironment {
           const distX = 7.2 + Math.random() * 30;
           item.position.x = side * distX;
           item.rotation.y = Math.random() * Math.PI * 2;
+          this._keepOnSide(item, side, SCENIC_CLEARANCE);
+          this._placeOnDune(item);
         }
       }
 
@@ -537,7 +639,18 @@ export class DesertEnvironment {
 
       for (const m of this.mesas) {
         m.position.z += worldSpeed * dt * 0.04;
-        if (m.position.z > 35) m.position.z -= 235;
+        if (m.userData.horizon) {
+          if (m.position.z + m.userData.bounds.maxZ >= HORIZON_RECYCLE_Z) {
+            const excess = m.position.z + m.userData.bounds.maxZ - HORIZON_RECYCLE_Z;
+            m.rotation.y = (Math.random() - 0.5) * 0.6;
+            m.position.x = (Math.random() - 0.5) * 24;
+            this._cacheBounds(m);
+            m.position.z = HORIZON_START_Z + excess - m.userData.bounds.maxZ;
+          }
+        } else if (m.position.z >= 0) {
+          this._recycleMesa(m);
+        }
+        this._fadeMesa(m);
       }
     }
 
