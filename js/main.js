@@ -534,42 +534,12 @@ function renderFrame() {
 
 let lastTime = performance.now();
 
-function tick(now) {
-  requestAnimationFrame(tick);
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now;
+const MAX_FRAME_DT = 0.25;
+const MAX_STEP_DT = 1 / 60;
+
+function step(dt) {
   elapsed += dt;
-
-  fpsFrames++;
-  fpsAccum += dt;
-  if (fpsAccum >= 0.5) {
-    currentFps = Math.round(fpsFrames / fpsAccum);
-    fpsFrames = 0;
-    fpsAccum = 0;
-    fpsPill.textContent = `${currentFps} FPS`;
-    fpsPill.classList.remove('hidden');
-
-    if (qualityMode === 'AUTO' && gameState === 'playing') {
-      if (currentFps < 26) {
-        lowFpsSeconds += 0.5;
-        if (lowFpsSeconds >= 1.5) {
-          if (usePostFX) {
-            usePostFX = false;
-          } else if (renderer.getPixelRatio() > 1.0) {
-            renderer.setPixelRatio(1.0);
-            renderer.setSize(window.innerWidth, window.innerHeight, false);
-          }
-        }
-      } else {
-        lowFpsSeconds = 0;
-      }
-    }
-  }
-
-  if (strideCheckMode) {
-    renderFrame();
-    return;
-  }
+  if (strideCheckMode) return;
 
   if (toastTimer > 0) {
     toastTimer -= dt;
@@ -588,12 +558,10 @@ function tick(now) {
     camera.updateProjectionMatrix();
     camera.position.set(cx, 2.35, cz);
     camera.lookAt(0, 1.85, 0.2);
-    renderFrame();
     return;
   }
 
   if (gameState === 'paused') {
-    renderFrame();
     return;
   }
 
@@ -710,12 +678,61 @@ function tick(now) {
     dust.update(dt);
     if (camShake > 0) {
       camShake = Math.max(0, camShake - dt * 1.4);
-      camera.position.x += (Math.random() - 0.5) * camShake * 0.5;
-      camera.position.y += (Math.random() - 0.5) * camShake * 0.35;
+      // Random-walk shake: scale by sqrt(time) to keep its variance time-consistent.
+      const shakeScale = Math.sqrt(Math.max(0, dt) * 60) * camShake;
+      camera.position.x += (Math.random() - 0.5) * shakeScale * 0.5;
+      camera.position.y += (Math.random() - 0.5) * shakeScale * 0.35;
     }
     camera.lookAt(playerX * 0.4, 1.7, -3.5);
   }
 
+}
+
+function advanceGame(frameDt) {
+  // Consume the whole frame in equal, stable simulation steps.
+  const steps = frameDt > MAX_STEP_DT ? Math.ceil(frameDt / MAX_STEP_DT) : 1;
+  const dt = frameDt / steps;
+  for (let i = 0; i < steps; i++) step(dt);
+}
+
+function tick(now) {
+  requestAnimationFrame(tick);
+  const frameDt = Math.min(MAX_FRAME_DT, (now - lastTime) / 1000);
+  lastTime = now;
+
+  fpsFrames++;
+  fpsAccum += frameDt;
+  if (fpsAccum >= 0.5) {
+    currentFps = Math.round(fpsFrames / fpsAccum);
+    fpsFrames = 0;
+    fpsAccum = 0;
+    fpsPill.textContent = `${currentFps} FPS`;
+    fpsPill.classList.remove('hidden');
+
+    if (qualityMode === 'AUTO' && gameState === 'playing') {
+      if (currentFps < 26) {
+        lowFpsSeconds += 0.5;
+        if (lowFpsSeconds >= 1.5) {
+          if (usePostFX) {
+            usePostFX = false;
+          } else if (renderer.getPixelRatio() > 1.0) {
+            renderer.setPixelRatio(1.0);
+            renderer.setSize(window.innerWidth, window.innerHeight, false);
+          }
+        }
+      } else {
+        lowFpsSeconds = 0;
+      }
+    }
+  }
+
+  if (strideCheckMode) {
+    advanceGame(frameDt);
+    renderFrame();
+    return;
+  }
+
+  advanceGame(frameDt);
   renderFrame();
 }
 

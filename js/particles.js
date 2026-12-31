@@ -193,8 +193,9 @@ export class DustSystem {
       p.sprite.position.x += p.vx * dt;
       p.sprite.position.y += p.vy * dt;
       p.sprite.position.z += p.vz * dt;
-      p.vy *= 0.94;
-      p.vx *= 0.97;
+      // Dust drag calibrated to the original damping at 60 FPS.
+      p.vy *= Math.pow(0.94, dt * 60);
+      p.vx *= Math.pow(0.97, dt * 60);
       p.mat.rotation += p.rotSpeed * dt;
       const easeOut = 1 - (1 - t) * (1 - t);
       const sc = p.startScale + (p.endScale - p.startScale) * easeOut;
